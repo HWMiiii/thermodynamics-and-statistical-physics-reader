@@ -1,38 +1,38 @@
-# Windows v1.0.1 与 Android v1.0.0 开源示例版验收
+# 完整讲义版验收与校验
 
 ChatGPT和憨味米共同制作
 
-本次构建使用两章三节示例，含 9 份 Markdown 文件、45 处公式、3 道带折叠解答的习题、1 张图、1 个交互演示和 1 个 CSV 附件。
+[GitHub v1.1.0 完整讲义版](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/tag/v1.1.0) 沿用双端已经验收的正式程序。两端应用版本均为 1.0.0，课程修订号为 `THERMO-20261225-cd5634f13d-v1`，与早期三节示例版分开存储。
 
-## 校验下载
-
-从 [发行页](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/tag/v1.0.1) 下载对应文件。可在下载目录用 PowerShell 运行 `Get-FileHash .\Thermo-Reader-1.0.0-*`，核对以下 SHA-256。
+## 核对下载
 
 | 文件 | 字节数 | SHA-256 |
 | --- | ---: | --- |
-| Thermo-Reader-1.0.1-Windows-x64.zip | 321507592 | `833d3cd60eeb9f43cf7f33d1e4cbea00d3b93b64084dd323d23eff89f3c21f9c` |
-| Thermo-Reader-1.0.0-Android.apk | 145375 | `3ba6184e6cb751d170331e894856edbfdd5972737e30c130f65f907898d7f54f` |
+| Thermo-Reader-Full-Windows-x64.zip | 539448597 | `f3c08c4287add2bbf07478806cacc7363b4153732da6a57f98edceb364da1d2a` |
+| Thermo-Reader-Full-Android.apk | 216819799 | `fa91b0906cbb390ad3f9ae4e9ddb03d5a82e2468e81c6a6fcef363da36bf21aa` |
 
-两端共享的内容清单修订号为 `THERMO-OPEN-1.0.0`，SHA-256 为 `3f281d816c6ee75e95937911e5ee6f48aac36f99a9bc09f7dfb7601621deb4db`。独立目录重建得到了相同的内容清单。构建会使用随机数，独立构建者也会生成自己的密钥，因此安装包散列值会改变。
+在下载目录用 PowerShell 运行 `Get-FileHash .\Thermo-Reader-Full-*`，与上表或[校验清单](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.1.0/SHA256SUMS.txt)核对。两端都支持在「关于」页重新校验内容。
 
-### Windows
+## 讲义范围
 
-从可信版本的源码目录用以下命令验证 ZIP 和[发行公钥](windows-public-key.txt)是否匹配。请先安装 [Python 依赖](../windows/requirements.txt)。
+- 源库 540 份 Markdown 全部纳入，包含 122 个整节入口、366 个讲解、笔记与习题单元，以及 52 个辅助页面。加上题号索引后，175 个内容页均可从首页通过站内链接到达。辅助页面和单元已编入阅读器，无需读者另行导入。
+- 16 章共 113 节，另有附录 A–I。350 道章末题对应 422 个题目、分问和回看位置。包含 1,649 张插图、72 个演示入口及 23 份教学附件。72 个演示中 6 个来自原讲义，66 个为根据讲义复算的补充实验。
+- 两个程序使用同一份 2,076 项资源清单。连同清单自身，2,077 项内容均核对过长度和散列。共用清单的 SHA-256 为 `80c12f77b4461938ff730b80fc4fc970e9bcd7be5c7f76bd6e3e6c8131f3685e`。
+- 两端不附教材 PDF。讲义保留教材相关的插图、公式、题意、引用与页码。未选择 PDF 时仍可阅读全文。配套教材由读者自行准备。
+
+## Windows
+
+ZIP 内的 276 个文件已逐项与原验收目录比对。固定版 WebView2 157.0.4341.60 x64 的 257 个文件均随包提供。解压后进入「热力学与统计物理阅读器」文件夹，双击「热力学与统计物理阅读器.exe」。如需命令行复核，可在这个目录下运行以下命令，两项退出码均应为 0。
 
 ```powershell
-python windows/verify.py dist/Thermo-Reader-1.0.1-Windows-x64.zip --public-key docs/windows-public-key.txt
+Start-Process -FilePath .\热力学与统计物理阅读器.exe -ArgumentList '--verify-release' -WindowStyle Hidden -Wait -PassThru
+Start-Process -FilePath .\热力学与统计物理阅读器.exe -ArgumentList '--verify-content' -WindowStyle Hidden -Wait -PassThru
 ```
 
-程序内的发行文件验签与内容校验均已通过。没有 Authenticode 发布者签名。实测从中文和空格路径完整解压启动，验证了署名、跨节前后导航、中文搜索、公式原文、调整演示参数与退出时的临时会话清理。ZIP 共 278 项文件，其中包含 257 项固定版 WebView2 157.0.4341.60 x64 运行时文件，运行时文件纳入发行清单和签名校验。Windows 10 实测确认阅读器启动的子进程为解压目录内的 `ThermoReader/runtime/msedgewebview2.exe`，版本为 157.0.4341.60。两项应用容器读取及执行权限验证通过。
+启动程序 SHA-256 为 `dfb57cdba21fcc285e6577986b807ba96934d5e1ad0d414dfbce6d087dc46a04`。版本清单和讲义的签名均已验证。Windows 未使用 Authenticode 发布者证书。正式版已在 Windows 10 22H2 x64 的中文及空格路径实测，涵盖跨章、附录末尾、中文及式号搜索、演示、笔记和作答恢复、PDF 回查、打印预览与退出清理。
 
-### Android
+## Android
 
-APK 使用 v2 和 v3 签名，签名证书 SHA-256 为 `10f974a3cd50928780a5e77ac56e3c938581f56a642e306afb263acb2f56dbba`。安装包不申请网络权限。构建后复核了内容签名，并逐项比对 26 个资源及内容清单。
+包名为 `org.hwmstudy.thermo.reader`，versionCode 为 1。APK v2 和 v3 签名通过，安装证书的 SHA-256 为 `dcb7000a0c0e723cf90623f3dad8e9257d28e8e94be4dbb47c2f8b59e8a97f9e`。安装清单未请求网络权限。
 
-在 Android 15（API 35）模拟器上开启飞行模式，验证了离线启动、中文搜索、公式原文、图表下标、温度与体积比滑块和应用内 27 项校验。本次开源版未在实体手机或全部支持的系统版本上实测。
-
-### 范围
-
-在桌面和窄屏浏览器预览中另测了书签、笔记、作答保存、习题折叠、主题、篇内查找和跨节定位。浏览器测试只覆盖共享阅读界面。本次未验证实体打印和用户自备 PDF 的具体版本。
-
-本地封装可校验资源是否与发行时一致。应用在离线设备上要能读取内容，请勿将其用作保密资料的存储或分发系统。
+在 Android 8.0 和 15 模拟器上用飞行模式实测安装、冷启动、章节与附录、公式、搜索、答题、演示、横竖屏切换和重新校验。未实测实体手机、Windows 11 或实体打印机。完整性核对和自动化界面检查不代表逐题人工审校。

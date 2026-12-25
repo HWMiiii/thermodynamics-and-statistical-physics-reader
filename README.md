@@ -2,39 +2,42 @@
 
 **ChatGPT和憨味米共同制作**
 
-同样是一摩尔理想气体，初温和末温都是 300 K，体积都扩大到原来的两倍。为什么缓慢推开活塞能做约 1.73 kJ 的功，向真空膨胀却一点功也不做？
+从第一章的宏观态与微观态，一直读到附录 I。完整版收录 **16 章 113 节、9 篇附录和 350 道章末题**。每节把讲解、复习笔记和习题放在一起，推导中可以点开公式，做完题再展开解答。Windows 和 Android 都能离线阅读，无需登录或安装 Obsidian。
 
-这款中文阅读器把推导、图像、互动实验和练习放在同一节里。你可以直接下载示例课，沿着这个问题从热力学读到统计物理。也可以用自己的 Markdown 讲义构建 Windows 和 Android 应用。阅读无需联网、登录或安装 Obsidian。
+## 直接下载完整讲义
 
-## 下载与使用
-
-**Windows 便携版已内置 WebView2。** 将 ZIP 完整解压到本地可写的 NTFS 文件夹，打开 `ThermoReader`，双击 **`ThermoReader.exe`**。首次启动即可离线阅读，无需另装 WebView2、浏览器或 Obsidian。请保留同目录的 `runtime` 及其他文件。
-
-| 平台 | 安装包 | 打开方式 |
+| 平台 | 完整版下载 | 打开方式 |
 | --- | --- | --- |
-| Windows 10（1903 起）/ 11 x64 | [下载 v1.0.1 ZIP · 306.6 MiB](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.1/Thermo-Reader-1.0.1-Windows-x64.zip) | 预留约 700 MiB 解压空间。使用[系统自带的 .NET Framework 4.8 或 4.8.1](https://learn.microsoft.com/zh-cn/dotnet/framework/install/versions-and-dependencies)。 |
-| Android 8.0 及以上 | [下载 v1.0.0 APK · 142 KiB](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.1/Thermo-Reader-1.0.0-Android.apk) | 用手机打开 APK，按系统提示安装。需要可用的系统 WebView。 |
+| Windows 10（1903 起）/ 11 x64 | [便携 ZIP · 514.5 MiB](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.1.0/Thermo-Reader-Full-Windows-x64.zip) | 完整解压到本地可写的 NTFS 文件夹，双击 **热力学与统计物理阅读器.exe**。已内置 WebView2。 |
+| Android 8.0 及以上 | [签名 APK · 206.8 MiB](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.1.0/Thermo-Reader-Full-Android.apk) | 将 APK 传到手机，用系统安装器打开，安装后点图标直接阅读。请保留系统 WebView。 |
 
-[发行说明](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/tag/v1.0.1) · [SHA-256 校验清单](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.1/SHA256SUMS.txt) · [实测范围和签名信息](docs/verification.md)
+[完整版发行页](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/tag/v1.1.0) · [下载 SHA-256 校验清单](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.1.0/SHA256SUMS.txt) · [内容覆盖、实测与签名](docs/verification.md)
 
-从旧版升级时，请先退出阅读器，将新版解压到新目录，阅读记录会沿用原位置。Android 包保持不变，已安装的读者无需更新。
+**认准文件名里的 Full。** 两端都已内置完整讲义和搜索索引，无需导入其他文件。Windows 解压后约占 887 MiB，需要保留 `runtime` 文件夹及其他文件。使用系统自带的 .NET Framework 4.8 或 4.8.1，无需安装浏览器或另下 WebView2。Windows 程序未使用 Authenticode 发布者证书签名。
 
-**开源版包含两章三节原创示例课。** 仓库和安装包均不附教材 PDF、扫描页、整套教材配套讲义或个人学习记录。Windows 程序未使用 Authenticode 发布者证书签名。
+v1.1.0 是 GitHub 完整讲义的发行标签。两端程序内显示 1.0.0，属于完整讲义版自己的版本序列。原三节示例版用户请下载上表对应文件。两版可以同时保留，阅读记录各自独立。
 
 <p align="center">
-  <img src="docs/reader-windows.png" width="66%" alt="Windows 阅读页，包含活塞做功的文字推导和积分公式">
-  <img src="docs/lab-android.png" width="29%" alt="Android 离线实验，通过滑块调节体积比和温度">
+  <img src="docs/full-windows.png" width="71%" alt="Windows 完整版第一节，宏观态和微观态">
+  <img src="docs/full-android.png" width="26%" alt="Android 完整版首页，16 章、113 节和 9 篇附录">
 </p>
 
-## 从一个实验开始
+## 怎么读
 
-1. 打开 **§1.1 活塞缓慢移动，气体做了多少功？** 点「演示」，把体积比从 2 调到 3。观察等温线下的阴影，再单独调高温度，看看功和熵变哪一个变了。
-2. 进入 **§1.2 抽掉隔板，功去了哪里？** 先在「我的作答」里写下判断，再展开参考解答。点公式可以查看和复制 LaTeX。
-3. 在「全书搜索」里输入 `式 (2.1.2)`，从分子可用的位置数重新算一遍熵变。也可以搜 `题 1.2`、`自由膨胀` 或节号。
+- **从头自学**　点「开始阅读」进入 §1.1。首页的「全部展开」可浏览全部 122 个整节入口。章节导读、习题归属和学习进度可以从本章目录打开。
+- **按题复习**　试着搜 `题 8.22`、`式 (1.3.2)` 或 `玻色–爱因斯坦凝聚`。点搜索结果跳到原段，点公式查看、复制 LaTeX，点插图放大。在「我的作答」里写下思路后再展开解答。
+- **做实验**　72 个演示入口和 23 份教学附件随讲义提供。进入第八章可以拖动参数观察数值变化。教学附件支持预览和单独另存。
+- **续读与记录**　书签、笔记、作答和阅读位置保存在当前设备，掌握状态由读者自己勾选。两个设备不自动同步，卸载或清除应用数据前请注意备份。Windows 快捷键有 `Ctrl+K` 全书搜索、`Ctrl+F` 篇内查找和 `Ctrl+P` 打印。
 
-**日常阅读**　支持亮暗主题、字号调整、放大插图、篇内查找、书签、笔记和续读。读完一页不会自动勾选「已掌握」。记录只保存在当前设备，卸载或清除应用数据前请留意备份。Windows 可按 `Ctrl+K` 全书搜索、`Ctrl+F` 篇内查找、`Ctrl+P` 打印。
+## 关于教材
 
-## 用自己的讲义构建
+讲义按 R. K. Pathria、Paul D. Beale 著，方锦清、戴越译的《统计力学》第三版编排。**两个下载包均不附原书 PDF**。讲义中的插图、公式、题意、解答和页码已保留。只有回查原书时才需要在「我的教材 PDF」选择自己持有的文件，扫描版本不同可能导致页码偏移。
+
+本项目是非官方学习讲义，免费学习使用，请保留署名，请勿冒名或打包售卖。原著、原图与第三方组件的权利归各自权利人。
+
+## 开发者使用
+
+仓库提供阅读器源码、构建工具和三节可编辑的演示课程。GitHub 自动生成的 Source code 压缩包用于开发。想直接读完整讲义，请使用上方两个 **Full** 下载链接。完整课程以加密应用形式提供，未在 Git 源码树中发布原始笔记库或签名私钥。
 
 准备 Python 3.11 或更高版本、Node.js 20 或更高版本和 npm。在仓库根目录运行以下命令。Windows PowerShell 如限制执行脚本，可将 `npm` 写成 `npm.cmd`。
 
@@ -64,5 +67,5 @@ python tests/check_site.py
 欢迎通过 [Issues](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/issues) 报告排版、搜索和设备兼容问题。请提供操作系统、应用版本、能复现问题的最小示例和预期结果。截图请遮去姓名和私人笔记，无需上传教材或任何密钥。
 
 - 程序、构建工具和技术文档采用 [MIT 许可](LICENSE)。
-- 示例课的原创讲义、插图、习题和表格采用 [CC BY-NC 4.0](example/LICENSE.md)。请保留署名，请勿冒名或打包售卖。第三方组件沿用各自许可。使用或再分发前请阅读并同意随包 `licenses` 目录中的微软组件条款。微软组件可能按其设置处理诊断数据，详见[微软隐私声明](https://privacy.microsoft.com/zh-cn/privacystatement)。
-- 延伸阅读为 R. K. Pathria、Paul D. Beale 著，方锦清、戴越译的《统计力学》第三版。本项目为独立制作的非官方学习工具。
+- `example/` 目录中的原创示例讲义采用 [CC BY-NC 4.0](example/LICENSE.md)。完整讲义与其中引用的教材资料不适用源码的 MIT 许可。
+- 第三方组件沿用各自许可。使用或再分发前请阅读并遵守随包「许可与说明」中的微软组件条款。微软组件可能按其设置处理诊断数据，详见[微软隐私声明](https://privacy.microsoft.com/zh-cn/privacystatement)。

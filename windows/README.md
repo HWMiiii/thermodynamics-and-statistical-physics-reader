@@ -2,17 +2,17 @@
 
 ChatGPT和憨味米共同制作
 
-## 直接阅读
+## 直接阅读完整讲义
 
-[下载 Windows 便携版 v1.0.1](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.1/Thermo-Reader-1.0.1-Windows-x64.zip)。把 ZIP 完整解压到自己可写的本地 NTFS 文件夹，进入 `ThermoReader`，双击 `ThermoReader.exe`。请保留 `runtime`、组件和校验文件，不要在压缩包内启动。更新时解压到新目录即可沿用阅读记录。
+[下载 Windows 完整讲义版 ZIP · 514.5 MiB](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.1.0/Thermo-Reader-Full-Windows-x64.zip)。把 ZIP 完整解压到自己可写的本地 NTFS 文件夹，进入「热力学与统计物理阅读器」，双击 **热力学与统计物理阅读器.exe**。请保留 `runtime`、组件与校验文件。已内置固定版 WebView2，无需单独安装。支持 Windows 10 1903 起和 Windows 11 x64，使用系统自带的 .NET Framework 4.8 或 4.8.1。
 
-适用于 Windows 10 1903 起及 Windows 11 x64，使用系统自带的 .NET Framework 4.8 或 4.8.1。固定版 WebView2 157.0.4341.60 x64 已随包提供，应用直接指定这个目录启动，无需另装浏览器或运行时。Windows 10 首次启动时可能为随包 `runtime` 设置应用容器所需的读取与执行权限，应用不会安装系统服务。
+完整版的个人记录在 `%LOCALAPPDATA%\HWM-THERMOReader`。详见[完整讲义版校验说明](../docs/verification.md)。下文的代码、命令、签名公钥和存储目录均对应开发示例版。
 
 ## 从源码构建（仅开发者需要）
 
 以下命令在仓库根目录用 PowerShell 运行。先依根目录说明生成 `site/`，再准备 Python 3.11 及以上、Windows PowerShell 5.1、.NET Framework 4.8 的 x64 C# 编译器和 [Microsoft.Web.WebView2 1.0.4314.35](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4314.35) NuGet 包。
 
-准备 [Microsoft WebView2 Fixed Version x64](https://developer.microsoft.com/microsoft-edge/webview2/) 和配套的微软许可。也可以直接复用**已校验的本项目 v1.0.1 解压包**，将其中 `ThermoReader` 目录置于仓库的 `windows/build/` 下，下面两项环境变量指向其中的运行时和许可。请勿将运行时二进制或构建目录提交到源码库。
+准备 [Microsoft WebView2 Fixed Version x64](https://developer.microsoft.com/microsoft-edge/webview2/) 和配套的微软许可。也可以直接复用[已校验的 v1.0.1 示例版解压包](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.1/Thermo-Reader-1.0.1-Windows-x64.zip)，将其中 `ThermoReader` 目录置于仓库的 `windows/build/` 下，下面两项环境变量指向其中的运行时和许可。请勿将运行时二进制或构建目录提交到源码库。
 
 ```powershell
 $env:WEBVIEW2_FIXED = (Resolve-Path .\windows\build\ThermoReader\runtime).Path
@@ -33,7 +33,7 @@ python .\windows\build.py
 
 ## 验证与密钥
 
-官方便携版可使用本仓库中的发行公钥运行以下命令。自行构建请替换为自己的公钥。不要只凭未验证压缩包中的公钥判断发行者身份。
+v1.0.1 示例版可使用本仓库中的发行公钥运行以下命令。自行构建请替换为自己的公钥。不要只凭未验证压缩包中的公钥判断发行者身份。
 
 ```powershell
 python .\windows\verify.py .\dist\Thermo-Reader-1.0.1-Windows-x64.zip --public-key .\docs\windows-public-key.txt

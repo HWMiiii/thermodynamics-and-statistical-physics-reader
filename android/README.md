@@ -2,7 +2,11 @@
 
 ChatGPT和憨味米共同制作
 
-应用包名为 `org.hwmstudy.thermo.opensource`，最低支持 Android 8.0（API 26）。请使用带有可用系统 WebView 的设备。此目录只包含程序和构建工具。内容来自仓库根目录下的 `site/`。
+[下载 Android 完整讲义版 APK · 206.8 MiB](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.1.0/Thermo-Reader-Full-Android.apk)。安装后直接打开，无需导入讲义或教材。完整讲义版的包名为 `org.hwmstudy.thermo.reader`，详见[验收说明](../docs/verification.md)。
+
+## 从源码构建示例
+
+开发示例的应用包名为 `org.hwmstudy.thermo.opensource`，最低支持 Android 8.0（API 26）。请使用带有可用系统 WebView 的设备。此目录只包含程序和构建工具。内容来自仓库根目录下的 `site/`。
 
 ## 构建和复核
 
