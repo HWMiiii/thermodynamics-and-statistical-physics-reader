@@ -1,0 +1,38 @@
+{
+  "title": "热力学与统计物理",
+  "subtitle": "开源示例课　/　气体膨胀与熵",
+  "revision": "THERMO-OPEN-1.0.0",
+  "chapters": [
+    {
+      "title": "第 1 章　同样的始末态，两条膨胀路径",
+      "sections": [
+        {
+          "number": "1.1",
+          "title": "活塞缓慢移动，气体做了多少功？",
+          "folder": "01-piston",
+          "attachments": [
+            "等温膨胀.html"
+          ]
+        },
+        {
+          "number": "1.2",
+          "title": "抽掉隔板，功去了哪里？",
+          "folder": "02-expansion"
+        }
+      ]
+    },
+    {
+      "title": "第 2 章　从分子排列看熵",
+      "sections": [
+        {
+          "number": "2.1",
+          "title": "分子为什么很少一起跑回左边？",
+          "folder": "03-counting",
+          "attachments": [
+            "left.csv"
+          ]
+        }
+      ]
+    }
+  ]
+}

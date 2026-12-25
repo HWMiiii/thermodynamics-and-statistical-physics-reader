@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>等温膨胀</title>
+<style>
+*{box-sizing:border-box}
+body{background:#fcfbf6;color:#193d39;margin:auto;max-width:580px;padding:2.5% 4%;font:16px/1.65 "Microsoft YaHei",sans-serif}
+p{margin:.4em 0}svg{display:block;width:100%;margin:1em 0;background:#fff}
+.axis{stroke:#50706a;stroke-width:1.2}
+text{fill:#284940;font-size:14px;font-family:Georgia,serif}
+label{display:block}input{width:100%;min-height:36px;accent-color:#11645b;cursor:pointer}
+output{float:right;font-weight:bold;color:#a6492a;font-variant-numeric:tabular-nums}
+.result{border-top:1px solid #9cafab;margin-top:8px;padding-top:10px}
+small{display:block;margin-top:14px;line-height:1.6;color:#42605d}
+</style>
+</head><body>
+<p>一摩尔理想气体在热浴中缓慢膨胀。拖动滑块，观察曲线下的面积如何随末态体积变化。</p>
+<svg viewBox="0 0 450 236" role="img" aria-label="理想气体等温线，阴影为膨胀功">
+  <path class="axis" d="M46 18V199H433" fill="none"/>
+  <g stroke="#cee0dc" stroke-dasharray="4 3">
+    <path d="M46 43H414 M46 121H414 M46 160H414 M78 43V199 M190 121V199 M302 147V199 M414 160V199" fill="none"/>
+  </g>
+  <path id="area" fill="#c3e5d7"/>
+  <path id="curve" fill="none" stroke="#086356" stroke-width="3"/>
+  <path id="end" stroke-width="2" stroke="#b94e2c" stroke-dasharray="3 2"/>
+  <circle cx="78" cy="43" r="4.2" fill="#086356"/>
+  <circle id="moving" r="4.2" fill="#b94e2c"/>
+  <text x="10" y="13" font-style="italic">p / p<tspan font-size="10" dy="3">1</tspan></text><text x="350" y="221" font-style="italic">V / V<tspan font-size="10" dy="3">1</tspan></text>
+  <g text-anchor="end"><text x="38" y="48">1</text><text x="38" y="125">0.5</text><text x="38" y="164">0.25</text></g>
+  <g text-anchor="middle"><text x="78" y="215">1</text><text x="190" y="215">2</text><text x="302" y="215">3</text><text x="414" y="215">4</text></g>
+  <text x="230" y="36" style="font-size:18px;font-style:italic">p V = n R T</text>
+  <text x="230" y="81" style="font-size:17px;fill:#096351">W = n R T ln (V<tspan font-size="12" dy="4">2</tspan><tspan dy="-4"> / V</tspan><tspan font-size="12" dy="4">1</tspan><tspan dy="-4">)</tspan></text>
+</svg>
+<label>体积比 V<sub>2</sub> / V<sub>1</sub> <output id="ratio"></output>
+  <input id="v" aria-label="体积比" type="range" min="1" max="4" step="0.01" value="2">
+</label>
+<label>温度 <output id="temperature"></output>
+  <input id="t" aria-label="温度" type="range" min="200" max="600" step="5" value="300">
+</label>
+<div class="result" aria-live="polite">
+  <p>末压 / 初压 <output id="pressure"></output></p>
+  <p>对外做功 <output id="work"></output></p>
+  <p>气体熵变 <output id="entropy"></output></p>
+</div>
+<small>图中压强按该温度下的初压归一化。因此在体积比固定时，调高温度会增大实际做功，图形保持不变。</small>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const x = v => 78 + 112 * (v - 1), y = v => 199 - 156 / v;
+function line(v) {
+  const coordinates = [];
+  for (let i = 0; i <= 120; i++) {
+    const u = 1 + (v - 1) * i / 120;
+    coordinates.push(x(u) + " " + y(u));
+  }
+  return "M" + coordinates.join(" L");
+}
+function draw() {
+  const v = Number(byId("v").value), t = Number(byId("t").value);
+  const ds = 8.314 * Math.log(v);
+  byId("ratio").textContent = v.toFixed(2);
+  byId("temperature").textContent = t + " K";
+  byId("pressure").textContent = (1/v).toFixed(3);
+  byId("work").textContent = (ds*t/1000).toFixed(3) + " kJ";
+  byId("entropy").textContent = ds.toFixed(2) + " J/K";
+  byId("moving").setAttribute("cx", x(v));
+  byId("moving").setAttribute("cy", y(v));
+  byId("end").setAttribute("d", "M" + x(v) + " " + y(v) + " V199");
+  byId("area").setAttribute("d", line(v) + " V199 H78 Z");
+}
+byId("curve").setAttribute("d", line(4));
+document.addEventListener("input", draw);
+draw();
+</script></body></html>

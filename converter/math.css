@@ -1,0 +1,12 @@
+.math-inline {display:inline;white-space:nowrap}
+.math-inline svg {display:inline-block;max-width:none;vertical-align:middle;overflow:visible}
+.math-display {display:block;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;text-align:center;padding:.48em .2em;box-sizing:border-box;overscroll-behavior-x:contain}
+.math-display svg {display:inline-block;max-width:none;overflow:visible}
+.equation-tag {display:inline-block;margin-inline-start:1.25em;font-size:.91em;white-space:nowrap}
+[data-tex] {cursor:copy}
+.source-context {font-size:.87em;margin-block:1.2em}
+.source-context summary {cursor:pointer}
+.note-properties {display:grid;grid-template-columns:auto 1fr;gap:.25em 1em}
+.note-properties dt {font-weight:600}
+.note-properties dd {margin:0}
+@media print {.math-display {overflow:visible;white-space:normal}.source-context:not([open]) {display:none}}

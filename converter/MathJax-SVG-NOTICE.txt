@@ -1,0 +1,6 @@
+本地公式图形由 MathJax 3.2.2 在构建时排版。随附 SVG 中使用了 MathJax TeX 数学字形路径，本书的公式分组、索引和页面图集由阅读器制作程序生成。
+
+MathJax SVG TeX font path data
+Copyright (c) 2018–2022 The MathJax Consortium
+Licensed under the Apache License, Version 2.0.
+See mathjax-full-LICENSE.txt in this directory.
