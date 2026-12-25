@@ -12,11 +12,12 @@ ChatGPT和憨味米共同制作
 
 以下命令在仓库根目录用 PowerShell 运行。先依根目录说明生成 `site/`，再准备 Python 3.11 及以上、Windows PowerShell 5.1、.NET Framework 4.8 的 x64 C# 编译器和 [Microsoft.Web.WebView2 1.0.4314.35](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4314.35) NuGet 包。
 
-准备 [Microsoft WebView2 Fixed Version x64](https://developer.microsoft.com/microsoft-edge/webview2/) 和配套的微软许可。也可以直接复用[已校验的 v1.0.1 示例版解压包](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.1/Thermo-Reader-1.0.1-Windows-x64.zip)，将其中 `ThermoReader` 目录置于仓库的 `windows/build/` 下，下面两项环境变量指向其中的运行时和许可。请勿将运行时二进制或构建目录提交到源码库。
+下列命令使用上方 Windows 完整讲义版附带的固定版 WebView2 及配套许可。按[校验说明](../docs/verification.md)核对 ZIP 后，将它解压到仓库的 `windows/build/` 目录下，保留「热力学与统计物理阅读器」子目录。构建过程只从该目录读取运行时和许可。请勿提交解压目录或构建产物。
 
 ```powershell
-$env:WEBVIEW2_FIXED = (Resolve-Path .\windows\build\ThermoReader\runtime).Path
-$env:WEBVIEW2_FIXED_LICENSE = (Resolve-Path .\windows\build\ThermoReader\licenses\WebView2-Runtime-Fixed-Version-License.html).Path
+$bundle = (Resolve-Path -LiteralPath '.\windows\build\热力学与统计物理阅读器').Path
+$env:WEBVIEW2_FIXED = Join-Path $bundle 'runtime'
+$env:WEBVIEW2_FIXED_LICENSE = Join-Path $bundle '许可与说明\WebView2-Runtime-Fixed-Version-License.html'
 python -m pip install -r .\windows\requirements.txt
 nuget install Microsoft.Web.WebView2 -Version 1.0.4314.35 -ExcludeVersion -OutputDirectory .\windows\build\packages
 $env:WEBVIEW2_SDK = (Resolve-Path .\windows\build\packages\Microsoft.Web.WebView2).Path
@@ -33,10 +34,10 @@ python .\windows\build.py
 
 ## 验证与密钥
 
-v1.0.1 示例版可使用本仓库中的发行公钥运行以下命令。自行构建请替换为自己的公钥。不要只凭未验证压缩包中的公钥判断发行者身份。
+以下命令只用于验证从源码自行构建的程序。将公钥路径替换为自己通过可信渠道保存的构建公钥。完整版用户请使用[讲义版校验说明](../docs/verification.md)。
 
 ```powershell
-python .\windows\verify.py .\dist\Thermo-Reader-1.0.1-Windows-x64.zip --public-key .\docs\windows-public-key.txt
+python .\windows\verify.py .\dist\Thermo-Reader-1.0.1-Windows-x64.zip --public-key .\my-trusted-public-key.pem
 ```
 
 `verify.py` 验证发行清单、RSA 签名、归档成员、大小及 SHA-256。解压后可在程序目录运行 `Start-Process -FilePath .\ThermoReader.exe -ArgumentList '--verify-content' -WindowStyle Hidden -Wait -PassThru`。退出码 0 表示发行校验、内容验签和全部资源认证解密通过，2 表示失败。仅核对发行文件可改用 `--verify-release`。
