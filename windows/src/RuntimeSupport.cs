@@ -5,11 +5,13 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
-// This class only manages temporary, owned sessions for this reader.
+// This class never operates on the installed browser/runtime or a browser profile.
 internal static class RuntimeSupport
 {
     private const string SessionMagic = "HWM-THERMOReader-Open-Session-v1";
@@ -17,6 +19,39 @@ internal static class RuntimeSupport
     private static readonly object Gate = new object();
     private static readonly Dictionary<string, SessionOwner> OwnedSessions =
         new Dictionary<string, SessionOwner>(StringComparer.OrdinalIgnoreCase);
+    private static readonly string[] PackageSids = { "S-1-15-2-1", "S-1-15-2-2" };
+    private const FileSystemRights ReadExecute = FileSystemRights.ReadAndExecute;
+    private const InheritanceFlags Descendants = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+
+    internal static string RuntimeFolder()
+    {
+        string folder = RuntimePath();
+        try
+        {
+            using (DirectoryChain chain = DirectoryChain.Open(folder))
+            {
+                foreach (string name in new[] { "msedgewebview2.exe", "msedge.dll", "icudtl.dat", "resources.pak" })
+                    RequireRegularFile(Path.Combine(folder, name));
+                string locales = Path.Combine(folder, "Locales");
+                RequireDirectory(locales);
+                WalkTree(folder, folder, null, null); // Refuse all links before changing ACLs.
+                if (IsWindows10())
+                {
+                    WalkTree(folder, folder, EnsureDirectoryGrants, null);
+                    WalkTree(folder, folder, VerifyDirectoryGrants, VerifyFileGrants);
+                }
+            }
+            return folder;
+        }
+        catch (Exception e)
+        {
+            if (!IsExpectedFileError(e)) throw;
+            throw new IOException("无法使用随包的运行组件。请将完整阅读器复制到自己拥有的本地文件夹，保留 runtime 目录，并避免链接或网络路径。Windows 10 还需要该目录允许应用容器读取和执行；程序不会申请管理员权限或修改系统组件。原因：" + e.Message, e);
+        }
+    }
+
+    internal static void VerifyRuntime() { RuntimeFolder(); }
+
     internal static string CreateSession()
     {
         lock (Gate)
@@ -116,6 +151,9 @@ internal static class RuntimeSupport
         {
             string root = SessionRoot();
             if (!Directory.Exists(root)) return;
+            // A child renderer can outlive its host. Never reclaim a profile while
+            // this portable runtime has a live process, or a process is inaccessible.
+            if (HasPotentialRuntimeProcess()) return;
             try
             {
                 using (DirectoryChain chain = DirectoryChain.Open(root))
@@ -134,7 +172,7 @@ internal static class RuntimeSupport
                                 if (!DefinitelyNoProcess(owner.Pid)) continue;
                                 WalkTree(folder, folder, null, null);
                                 // PID reuse or an inspection failure always means skip.
-                                if (!DefinitelyNoProcess(owner.Pid)) continue;
+                                if (!DefinitelyNoProcess(owner.Pid) || HasPotentialRuntimeProcess()) continue;
                             }
                             DeleteOwnedTree(folder);
                         }
@@ -144,6 +182,18 @@ internal static class RuntimeSupport
             }
             catch (Exception e) { if (!IsExpectedFileError(e)) throw; }
         }
+    }
+
+    private static string AppDirectory() { return CanonicalDirectory(AppDomain.CurrentDomain.BaseDirectory); }
+
+    private static string RuntimePath()
+    {
+        string app = AppDirectory();
+        string runtime = CanonicalDirectory(Path.Combine(app, "runtime"));
+        RequireChild(runtime, app);
+        if (!String.Equals(Path.GetDirectoryName(runtime), app, StringComparison.OrdinalIgnoreCase))
+            throw new IOException("运行组件必须位于阅读器目录内的 runtime 子目录。");
+        return runtime;
     }
 
     private static string SessionRoot()
@@ -225,6 +275,65 @@ internal static class RuntimeSupport
         }
     }
 
+    private static void EnsureDirectoryGrants(string path)
+    {
+        DirectorySecurity security = Directory.GetAccessControl(path, AccessControlSections.Access);
+        bool changed = false;
+        foreach (string sid in PackageSids)
+        {
+            if (HasGrants(security, sid, true)) continue;
+            security.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(sid), ReadExecute,
+                Descendants, PropagationFlags.None, AccessControlType.Allow));
+            changed = true;
+        }
+        if (changed) Directory.SetAccessControl(path, security);
+    }
+
+    private static void VerifyDirectoryGrants(string path)
+    {
+        VerifyGrants(Directory.GetAccessControl(path, AccessControlSections.Access), true);
+    }
+
+    private static void VerifyFileGrants(string path)
+    {
+        VerifyGrants(File.GetAccessControl(path, AccessControlSections.Access), false);
+    }
+
+    private static void VerifyGrants(FileSystemSecurity security, bool directory)
+    {
+        foreach (string sid in PackageSids)
+            if (!HasGrants(security, sid, directory))
+                throw new UnauthorizedAccessException("运行组件中的权限未能满足应用容器读取和执行要求；请重新复制到自己的本地目录。");
+    }
+
+    private static bool HasGrants(FileSystemSecurity security, string sid, bool directory)
+    {
+        FileSystemRights granted = 0;
+        FileSystemRights inheritedGrant = 0;
+        AuthorizationRuleCollection rules = security.GetAccessRules(true, true, typeof(SecurityIdentifier));
+        foreach (FileSystemAccessRule rule in rules)
+        {
+            string identity = rule.IdentityReference.Value;
+            bool relevantDeny = identity == sid || identity == "S-1-1-0" || identity == "S-1-5-11" || identity == "S-1-5-32-545";
+            if (rule.AccessControlType == AccessControlType.Deny && relevantDeny &&
+                (rule.PropagationFlags & PropagationFlags.InheritOnly) == 0 && (rule.FileSystemRights & ReadExecute) != 0)
+                return false;
+            if (identity != sid || rule.AccessControlType != AccessControlType.Allow) continue;
+            if ((rule.PropagationFlags & PropagationFlags.InheritOnly) == 0) granted |= rule.FileSystemRights;
+            if ((rule.InheritanceFlags & Descendants) == Descendants && rule.PropagationFlags == PropagationFlags.None)
+                inheritedGrant |= rule.FileSystemRights;
+        }
+        return (granted & ReadExecute) == ReadExecute && (!directory || (inheritedGrant & ReadExecute) == ReadExecute);
+    }
+
+    private static bool IsWindows10()
+    {
+        NativeVersion version = new NativeVersion();
+        version.Size = Marshal.SizeOf(typeof(NativeVersion));
+        if (RtlGetVersion(ref version) != 0) throw new IOException("无法确认 Windows 实际版本。");
+        return version.Major == 10 && version.Build < 22000;
+    }
+
     private static string AppIdentity()
     {
         string executable;
@@ -273,6 +382,29 @@ internal static class RuntimeSupport
         catch (ArgumentException) { return true; }
         catch (Win32Exception) { return false; }
         catch (InvalidOperationException) { return false; }
+    }
+
+    private static bool HasPotentialRuntimeProcess()
+    {
+        Process[] processes;
+        try { processes = Process.GetProcessesByName("msedgewebview2"); }
+        catch { return true; }
+        string runtime = RuntimePath() + @"\";
+        try
+        {
+            foreach (Process process in processes)
+            {
+                try
+                {
+                    if (process.HasExited) continue;
+                    string executable = Path.GetFullPath(process.MainModule.FileName);
+                    if (executable.StartsWith(runtime, StringComparison.OrdinalIgnoreCase)) return true;
+                }
+                catch { return true; }
+            }
+            return false;
+        }
+        finally { foreach (Process process in processes) process.Dispose(); }
     }
 
     private static void DeleteOwnedTree(string folder)
@@ -439,6 +571,12 @@ internal static class RuntimeSupport
         }
     }
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct NativeVersion
+    {
+        internal int Size, Major, Minor, Build, Platform;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] internal string ServicePack;
+    }
     [StructLayout(LayoutKind.Sequential)]
     private struct NativeFileInfo
     {
@@ -446,6 +584,8 @@ internal static class RuntimeSupport
         internal System.Runtime.InteropServices.ComTypes.FILETIME Creation, Access, Write;
         internal uint Volume, SizeHigh, SizeLow, Links, IndexHigh, IndexLow;
     }
+    [DllImport("ntdll.dll", CharSet = CharSet.Unicode)]
+    private static extern int RtlGetVersion(ref NativeVersion version);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateFileW")]
     private static extern SafeFileHandle NativeCreateFile(string name, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
     [DllImport("kernel32.dll", SetLastError = true)]

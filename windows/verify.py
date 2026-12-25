@@ -27,6 +27,11 @@ def check(path, trusted_key):
             raise ValueError("Missing, duplicate or undeclared file")
         if base + "ThermoReader.exe" not in declared:
             raise ValueError("Missing executable")
+        if manifest["appVersion"] == "1.0.1":
+            for rel in ("runtime/msedgewebview2.exe", "runtime/msedge.dll", "runtime/icudtl.dat",
+                        "runtime/resources.pak", "licenses/WebView2-Runtime-Fixed-Version-License.html"):
+                if base + rel not in declared:
+                    raise ValueError(f"Missing bundled component: {rel}")
         for name, entry in declared.items():
             parts = PurePosixPath(name).parts
             if "\\" in name or ":" in name or ".." in parts or "/".join(parts) != name:

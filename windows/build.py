@@ -23,7 +23,10 @@ SOURCE = HERE.parent / "site"
 BUILD = HERE / "build"
 PRIVATE = HERE / "private"
 DIST = HERE.parent / "dist"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
+RUNTIME = "WebView2 Fixed Version 157.0.4341.60 x64"
+RUNTIME_DIGEST = "7781098b52fde7247f0a31e31d2635de317018a3077906132a8c4aa60b2d994f"
+RUNTIME_LICENSE = "WebView2-Runtime-Fixed-Version-License.html"
 SDK_VERSION = "1.0.4314.35"
 CREDIT = "ChatGPT和憨味米共同制作"
 PRODUCT = "org.hwmstudy.thermo.open.win"
@@ -151,6 +154,31 @@ def sign_metadata(payload, files, revision, key, keys):
     return common
 
 
+def bundle_runtime(folder):
+    # Accept only the reviewed, unmodified fixed-version distribution.
+    # This also prevents accidentally bundling browser profiles and local files.
+    if not os.environ.get("WEBVIEW2_FIXED") or not os.environ.get("WEBVIEW2_FIXED_LICENSE"):
+        raise SystemExit("请配置 WEBVIEW2_FIXED 和 WEBVIEW2_FIXED_LICENSE，见 windows/README.md")
+    source = Path(os.environ["WEBVIEW2_FIXED"]).resolve(strict=True)
+    license_file = Path(os.environ["WEBVIEW2_FIXED_LICENSE"]).resolve(strict=True)
+    if not (source / "msedgewebview2.exe").is_file() or folder.is_relative_to(source):
+        raise ValueError("请指向独立解压的固定版 WebView2 x64 运行时目录")
+    entries = inventory(source)
+    hashes = sorted((path, item["sha256"]) for path, item in entries.items())
+    if hashlib.sha256(encode(hashes)).hexdigest() != RUNTIME_DIGEST:
+        raise ValueError(f"运行组件不完整或版本不符，需要 {RUNTIME}")
+    if digest(license_file) != "0e432a64610ef1d6877ee1f508dd76f7465032f54491e0969c5bc722b1e5af19":
+        raise ValueError("请使用与此版运行组件相配套的固定版许可文件")
+    shutil.copyfile(license_file, folder / "licenses" / RUNTIME_LICENSE)
+    dest = folder / "runtime"
+    for path in entries:
+        target = dest / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / path, target)
+    if inventory(dest) != entries:
+        raise RuntimeError("固定运行时复制校验失败")
+
+
 def package(folder, sdk, common, key):
     subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                     str(HERE / "build-app.ps1"), "-SdkRoot", str(sdk),
@@ -168,14 +196,15 @@ def package(folder, sdk, common, key):
     (folder / "版本校验公钥.pem").write_bytes(key.public_key().public_bytes(
         serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
     shutil.copyfile(HERE / "使用说明.txt", folder / "使用说明.txt")
-    release = encode(dict(**common, runtime="installed WebView2 Evergreen",
+    bundle_runtime(folder)
+    release = encode(dict(**common, runtime=RUNTIME,
                           files=list(inventory(folder).values())))
     (folder / "版本清单.json").write_bytes(release)
     (folder / "版本签名.sig").write_bytes(key.sign(release, rsa_padding.PKCS1v15(), hashes.SHA256()))
     for flag in ("--verify-release", "--verify-content"):
         subprocess.run([str(folder / "ThermoReader.exe"), flag], check=True)
     target = BUILD / ARCHIVE
-    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=4) as archive:
         for name in inventory(folder):
             archive.write(folder / name, "ThermoReader/" + name)
     subprocess.run([sys.executable, str(HERE / "verify.py"), str(target),

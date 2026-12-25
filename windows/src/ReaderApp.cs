@@ -19,8 +19,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("ChatGPT和憨味米共同制作 · 离线阅读器")]
 [assembly: AssemblyCompany("ChatGPT和憨味米共同制作")]
 [assembly: AssemblyProduct("热力学与统计物理阅读器 · 开源版")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 internal static class Program
 {
@@ -125,6 +125,7 @@ internal sealed class ReaderForm : Form
                 return BookStore.Load(); });
             if (closing || IsDisposed) { store.Dispose(); return; }
 
+            string runtime = RuntimeSupport.RuntimeFolder();
             sessionPath = RuntimeSupport.CreateSession();
             string appData = Environment.GetEnvironmentVariable("LOCALAPPDATA");
             if (String.IsNullOrEmpty(appData) || !Regex.IsMatch(appData, @"^[A-Za-z]:[\\/]"))
@@ -146,7 +147,7 @@ internal sealed class ReaderForm : Form
             options.Language = "zh-CN"; options.ExclusiveUserDataFolderAccess = true;
             options.IsCustomCrashReportingEnabled = true;
             options.AdditionalBrowserArguments = "--disable-background-networking --disable-domain-reliability --disable-sync --disable-breakpad --host-resolver-rules=\"MAP * ~NOTFOUND\" --disable-component-update --disable-features=msEdgeShoppingAssistant,msEdgeCollections,msEdgeHubAppStore --no-first-run";
-            environment = await CoreWebView2Environment.CreateAsync(null, Path.Combine(sessionPath, "profile"), options);
+            environment = await CoreWebView2Environment.CreateAsync(runtime, Path.Combine(sessionPath, "profile"), options);
             environment.BrowserProcessExited += delegate { runtimeExited.TrySetResult(true); };
             if (closing || IsDisposed) return;
             view = new WebView2(); view.Dock = DockStyle.Fill; view.AllowExternalDrop = false;
@@ -207,12 +208,6 @@ internal sealed class ReaderForm : Form
             await core.AddScriptToExecuteOnDocumentCreatedAsync("(()=>{if(window!==top||location.origin!=='https://open-thermo.hwm.invalid')return;window.print=()=>window.chrome.webview.postMessage({type:'print-page'});addEventListener('keydown',e=>{if(e.ctrlKey&&!e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();window.print();}},true);})();");
             loading.Visible = false; home.Enabled = print.Enabled = verify.Enabled = true;
             core.Navigate(Origin + "/index.html");
-        }
-        catch (WebView2RuntimeNotFoundException)
-        {
-            if (closing || IsDisposed) return;
-            loading.Text="未检测到 Microsoft Edge WebView2 Runtime。\n\n请先安装 Microsoft 提供的 x64 Evergreen Runtime，再打开阅读器。";
-            loading.Visible=true; loading.BringToFront(); status.Text="缺少运行组件";
         }
         catch (Exception error)
         {

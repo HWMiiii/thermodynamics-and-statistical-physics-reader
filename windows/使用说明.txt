@@ -1,9 +1,9 @@
-﻿热力学与统计物理阅读器 · 开源版 1.0.0
+﻿热力学与统计物理阅读器 · 开源版 1.0.1
 ChatGPT和憨味米共同制作
 
-将 ZIP 全部解压到本地目录，在 ThermoReader 文件夹中双击 ThermoReader.exe。请保留同目录中的组件、版本清单、签名与许可文件。
+完整解压 ZIP 到自己可写的本地 NTFS 磁盘，进入 ThermoReader 文件夹，双击 ThermoReader.exe。请保留同目录的 runtime 文件夹和其他所有文件。不要在压缩包内直接启动。更新时请解压到新目录，原有阅读记录可以继续使用。
 
-系统需要 Windows 10 或 11 x64、.NET Framework 4.8 及以上版本和已安装的 Microsoft Edge WebView2 Evergreen Runtime。如提示缺少 WebView2，请通过 Microsoft 官方安装程序补齐后重新打开。正常阅读不需要联网。软件许可见 licenses。
+适用于 Windows 10 1903 及更新版本、Windows 11 的 x64 系统。使用系统自带的 .NET Framework 4.8 或 4.8.1。已附带固定版 WebView2 157.0.4341.60，无需另装 WebView2、浏览器或 Obsidian，首次启动和阅读均可离线。请预留约 700 MiB 解压空间。组件许可见 licenses。
 
 从首页进入课程。若配套内容提供搜索与作答，可按 Ctrl+K 全书搜索、Ctrl+F 篇内查找，按 Alt+左或右前进后退，Ctrl+P 打印。PDF 由读者自行选择。个人记录保存在 %LOCALAPPDATA%\HWM-THERMOReader-Open，关闭软件后可以备份这个文件夹。
 

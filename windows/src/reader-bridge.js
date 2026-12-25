@@ -2,6 +2,15 @@
   'use strict';
   if (window !== top || location.origin !== 'https://open-thermo.hwm.invalid') return;
   const host = window.chrome.webview;
+  if (location.pathname === '/about.html') {
+    document.addEventListener('DOMContentLoaded', () => {
+      const verify = document.querySelector('[data-native-verify]');
+      const version = verify && verify.previousElementSibling;
+      if (version && version.firstChild && version.firstChild.nodeType === Node.TEXT_NODE) {
+        version.firstChild.textContent = 'Windows 1.0.1 · WebView2 157.0.4341.60';
+      }
+    }, {once:true});
+  }
   if (!sessionStorage.getItem('reader-session-loaded')) {
     for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, value);
     sessionStorage.setItem('reader-session-loaded', '1');

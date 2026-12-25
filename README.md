@@ -6,14 +6,18 @@
 
 这款中文阅读器把推导、图像、互动实验和练习放在同一节里。你可以直接下载示例课，沿着这个问题从热力学读到统计物理。也可以用自己的 Markdown 讲义构建 Windows 和 Android 应用。阅读无需联网、登录或安装 Obsidian。
 
-## 下载 v1.0.0
+## 下载与使用
+
+**Windows 便携版已内置 WebView2。** 将 ZIP 完整解压到本地可写的 NTFS 文件夹，打开 `ThermoReader`，双击 **`ThermoReader.exe`**。首次启动即可离线阅读，无需另装 WebView2、浏览器或 Obsidian。请保留同目录的 `runtime` 及其他文件。
 
 | 平台 | 安装包 | 打开方式 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | [下载便携版 ZIP · 429 KiB](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.0/Thermo-Reader-1.0.0-Windows-x64.zip) | 完整解压，双击 `ThermoReader/ThermoReader.exe`。需要 .NET Framework 4.8 及已安装的 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。 |
-| Android 8.0 及以上 | [下载签名 APK · 142 KiB](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.0/Thermo-Reader-1.0.0-Android.apk) | 用手机打开 APK，按系统提示安装。需要可用的系统 WebView。 |
+| Windows 10（1903 起）/ 11 x64 | [下载 v1.0.1 ZIP · 306.6 MiB](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.1/Thermo-Reader-1.0.1-Windows-x64.zip) | 预留约 700 MiB 解压空间。使用[系统自带的 .NET Framework 4.8 或 4.8.1](https://learn.microsoft.com/zh-cn/dotnet/framework/install/versions-and-dependencies)。 |
+| Android 8.0 及以上 | [下载 v1.0.0 APK · 142 KiB](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.1/Thermo-Reader-1.0.0-Android.apk) | 用手机打开 APK，按系统提示安装。需要可用的系统 WebView。 |
 
-[发行说明](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/tag/v1.0.0) · [SHA-256 校验清单](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.0/SHA256SUMS.txt) · [实测范围和签名信息](docs/verification.md)
+[发行说明](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/tag/v1.0.1) · [SHA-256 校验清单](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/releases/download/v1.0.1/SHA256SUMS.txt) · [实测范围和签名信息](docs/verification.md)
+
+从旧版升级时，请先退出阅读器，将新版解压到新目录，阅读记录会沿用原位置。Android 包保持不变，已安装的读者无需更新。
 
 **开源版包含两章三节原创示例课。** 仓库和安装包均不附教材 PDF、扫描页、整套教材配套讲义或个人学习记录。Windows 程序未使用 Authenticode 发布者证书签名。
 
@@ -60,5 +64,5 @@ python tests/check_site.py
 欢迎通过 [Issues](https://github.com/HWMiiii/thermodynamics-and-statistical-physics-reader/issues) 报告排版、搜索和设备兼容问题。请提供操作系统、应用版本、能复现问题的最小示例和预期结果。截图请遮去姓名和私人笔记，无需上传教材或任何密钥。
 
 - 程序、构建工具和技术文档采用 [MIT 许可](LICENSE)。
-- 示例课的原创讲义、插图、习题和表格采用 [CC BY-NC 4.0](example/LICENSE.md)。请保留署名，请勿冒名或打包售卖。第三方组件沿用各自许可。
+- 示例课的原创讲义、插图、习题和表格采用 [CC BY-NC 4.0](example/LICENSE.md)。请保留署名，请勿冒名或打包售卖。第三方组件沿用各自许可。使用或再分发前请阅读并同意随包 `licenses` 目录中的微软组件条款。微软组件可能按其设置处理诊断数据，详见[微软隐私声明](https://privacy.microsoft.com/zh-cn/privacystatement)。
 - 延伸阅读为 R. K. Pathria、Paul D. Beale 著，方锦清、戴越译的《统计力学》第三版。本项目为独立制作的非官方学习工具。
